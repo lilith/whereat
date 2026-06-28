@@ -1,4 +1,4 @@
-# whereat [![CI](https://img.shields.io/github/actions/workflow/status/lilith/whereat/ci.yml?style=flat-square)](https://github.com/lilith/whereat/actions/workflows/ci.yml) [![crates.io](https://img.shields.io/crates/v/whereat?style=flat-square)](https://crates.io/crates/whereat) [![lib.rs](https://img.shields.io/crates/v/whereat?style=flat-square&label=lib.rs&color=blue)](https://lib.rs/crates/whereat) [![docs.rs](https://img.shields.io/docsrs/whereat?style=flat-square)](https://docs.rs/whereat) [![license](https://img.shields.io/crates/l/whereat?style=flat-square)](https://github.com/lilith/whereat#license)
+# whereat [![CI](https://img.shields.io/github/actions/workflow/status/lilith/whereat/ci.yml?style=flat-square&label=CI)](https://github.com/lilith/whereat/actions/workflows/ci.yml) [![crates.io](https://img.shields.io/crates/v/whereat?style=flat-square)](https://crates.io/crates/whereat) [![lib.rs](https://img.shields.io/crates/v/whereat?style=flat-square&label=lib.rs&color=blue)](https://lib.rs/crates/whereat) [![docs.rs](https://img.shields.io/docsrs/whereat?style=flat-square)](https://docs.rs/whereat) [![MSRV](https://img.shields.io/badge/MSRV-1.85-blue?style=flat-square)](https://doc.rust-lang.org/cargo/reference/manifest.html#the-rust-version-field) [![license](https://img.shields.io/crates/l/whereat?style=flat-square)](#license)
 
 Know where the bug is `at()` — **without panic!, debuginfo, or overhead.** Replace `?` with `.at()?` to get build-time, async-friendly stacktraces with clickable GitHub links.
 
@@ -63,10 +63,11 @@ fn api_endpoint(id: u64) -> Result<String, At<ApiError>> {
 }
 ```
 
-See [Avoiding Trace Loss](#avoiding-trace-loss) for patterns that silently destroy traces. Full runnable version: [`examples/readme.rs`](examples/readme.rs).
+See [Avoiding Trace Loss](#avoiding-trace-loss) for patterns that silently destroy traces. Full runnable version: [`examples/readme.rs`](https://github.com/lilith/whereat/blob/main/examples/readme.rs).
 
 ## How it works
 
+<!-- crates.io:skip-start -->
 ```mermaid
 graph LR
     subgraph "At&lt;E&gt;"
@@ -82,6 +83,7 @@ graph LR
         CI["crate_info"]
     end
 ```
+<!-- crates.io:skip-end -->
 
 `At<E>` is `sizeof(E) + 8` bytes. The trace pointer is null until an error occurs — zero heap allocation on the Ok path. Each `.at()` is `#[track_caller]`, so the compiler bakes file:line:col into the binary as static data. No stack walking, no debug symbols.
 
@@ -98,7 +100,7 @@ graph LR
       ╰─ request_id = 7           ╰─ .at_data() added context
 ```
 
-**150x faster than `backtrace`**, zero overhead on the Ok path, ~18ns per frame on error. See [PERFORMANCE.md](PERFORMANCE.md) for benchmarks.
+**150x faster than `backtrace`**, zero overhead on the Ok path, ~18ns per frame on error. See [PERFORMANCE.md](https://github.com/lilith/whereat/blob/main/PERFORMANCE.md) for benchmarks.
 
 ## API Reference
 
@@ -366,87 +368,94 @@ Every `Err(MyError::Variant)` should be `Err(at(MyError::Variant))` or `Err(at!(
 | Situation | Use |
 |-----------|-----|
 | Existing struct/enum you don't want to modify | Wrap with `At<YourError>` |
-| Want traces embedded inside your error type | Implement [`AtTraceable`](ADVANCED.md#embedded-traces-attraceable) |
+| Want traces embedded inside your error type | Implement [`AtTraceable`](https://github.com/lilith/whereat/blob/main/ADVANCED.md#embedded-traces-attraceable) |
 
 `At<E>` is `no_std` (`core` + `alloc`). The `std` feature exists for historical compatibility but is a no-op — `core::error::Error` is stable since Rust 1.81.
 
-See also: [Inline storage features](ADVANCED.md#allocation-behavior) | [Workspace layouts](ADVANCED.md#complex-workspace-layouts) | [Link format customization](ADVANCED.md#link-formats) | [Pretty output](ADVANCED.md#pretty-output-formatters)
+See also: [Inline storage features](https://github.com/lilith/whereat/blob/main/ADVANCED.md#allocation-behavior) | [Workspace layouts](https://github.com/lilith/whereat/blob/main/ADVANCED.md#complex-workspace-layouts) | [Link format customization](https://github.com/lilith/whereat/blob/main/ADVANCED.md#link-formats) | [Pretty output](https://github.com/lilith/whereat/blob/main/ADVANCED.md#pretty-output-formatters)
+
+## License
+
+Dual-licensed: [Apache-2.0](https://github.com/lilith/whereat/blob/main/LICENSE-APACHE) or [MIT](https://github.com/lilith/whereat/blob/main/LICENSE-MIT), at your option.
 
 ## Image tech I maintain
 
 | | |
 |:--|:--|
-| State of the art codecs* | [zenjpeg] · [zenpng] · [zenwebp] · [zengif] · [zenavif] ([rav1d-safe] · [zenrav1e] · [zenavif-parse] · [zenavif-serialize]) · [zenjxl] ([jxl-encoder] · [zenjxl-decoder]) · [zentiff] · [zenbitmaps] · [heic] · [zenraw] · [zenpdf] · [ultrahdr] · [mozjpeg-rs] · [webpx] |
-| Compression | [zenflate] · [zenzop] |
-| Processing | [zenresize] · [zenfilters] · [zenquant] · [zenblend] |
-| Metrics | [zensim] · [fast-ssim2] · [butteraugli] · [resamplescope-rs] · [codec-eval] · [codec-corpus] |
-| Pixel types & color | [zenpixels] · [zenpixels-convert] · [linear-srgb] · [garb] |
-| Pipeline | [zenpipe] · [zencodec] · [zencodecs] · [zenlayout] · [zennode] |
-| ImageResizer | [ImageResizer] (C#) — 24M+ NuGet downloads across all packages |
-| [Imageflow][] | Image optimization engine (Rust) — [.NET][imageflow-dotnet] · [node][imageflow-node] · [go][imageflow-go] — 9M+ NuGet downloads across all packages |
-| [Imageflow Server][] | [The fast, safe image server](https://www.imazen.io/) (Rust+C#) — 552K+ NuGet downloads, deployed by Fortune 500s and major brands |
+| **Codecs** ¹ | [zenjpeg] · [zenpng] · [zenwebp] · [zengif] · [zenavif] · [zenjxl] · [zenbitmaps] · [heic] · [zentiff] · [zenpdf] · [zensvg] · [zenjp2] · [zenraw] · [ultrahdr] |
+| Codec internals | [zenjxl-decoder] · [jxl-encoder] · [zenrav1e] · [rav1d-safe] · [zenavif-parse] · [zenavif-serialize] |
+| Compression | [zenflate] · [zenzop] · [zenzstd] |
+| Processing | [zenresize] · [zenquant] · [zenblend] · [zenfilters] · [zensally] · [zentone] |
+| Pixels & color | [zenpixels] · [zenpixels-convert] · [linear-srgb] · [garb] |
+| Pipeline & framework | [zenpipe] · [zencodec] · [zencodecs] · [zenlayout] · [zennode] · [zenwasm] · [zentract] |
+| Metrics | [zensim] · [fast-ssim2] · [butteraugli] · [zenmetrics] · [resamplescope-rs] |
+| Pickers & ML | [zenanalyze] · [zenpredict] · [zenpicker] |
+| Products | [Imageflow] image engine ([.NET][imageflow-dotnet] · [Node][imageflow-node] · [Go][imageflow-go]) · [Imageflow Server] · [ImageResizer] (C#) |
 
-<sub>* as of 2026</sub>
+<sub>¹ pure-Rust, `#![forbid(unsafe_code)]` codecs, as of 2026</sub>
 
 ### General Rust awesomeness
 
-[archmage] · [magetypes] · [enough] · **whereat** · [zenbench] · [cargo-copter]
+[zenbench] · [archmage] · [magetypes] · [enough] · **whereat** · [cargo-copter]
 
-[And other projects](https://www.imazen.io/open-source) · [GitHub @imazen](https://github.com/imazen) · [GitHub @lilith](https://github.com/lilith) · [lib.rs/~lilith](https://lib.rs/~lilith) · [NuGet](https://www.nuget.org/profiles/imazen) (over 30 million downloads / 87 packages)
+[Open source](https://www.imazen.io/open-source) · [@imazen](https://github.com/imazen) · [@lilith](https://github.com/lilith) · [lib.rs/~lilith](https://lib.rs/~lilith)
 
-[zenjpeg]: https://crates.io/crates/zenjpeg
-[zenpng]: https://crates.io/crates/zenpng
-[zenwebp]: https://crates.io/crates/zenwebp
-[zengif]: https://crates.io/crates/zengif
-[zenavif]: https://crates.io/crates/zenavif
-[rav1d-safe]: https://crates.io/crates/rav1d-safe
-[zenrav1e]: https://crates.io/crates/zenrav1e
-[zenavif-parse]: https://crates.io/crates/zenavif-parse
-[zenavif-serialize]: https://crates.io/crates/zenavif-serialize
-[zenjxl]: https://crates.io/crates/zenjxl
-[jxl-encoder]: https://crates.io/crates/jxl-encoder
-[zenjxl-decoder]: https://crates.io/crates/zenjxl-decoder
-[zentiff]: https://crates.io/crates/zentiff
-[zenbitmaps]: https://crates.io/crates/zenbitmaps
-[heic]: https://crates.io/crates/heic
-[zenraw]: https://crates.io/crates/zenraw
-[zenpdf]: https://crates.io/crates/zenpdf
-[ultrahdr]: https://crates.io/crates/ultrahdr
-[mozjpeg-rs]: https://crates.io/crates/mozjpeg-rs
-[webpx]: https://crates.io/crates/webpx
-[zenflate]: https://crates.io/crates/zenflate
-[zenzop]: https://crates.io/crates/zenzop
-[zenresize]: https://crates.io/crates/zenresize
-[zenfilters]: https://crates.io/crates/zenfilters
-[zenquant]: https://crates.io/crates/zenquant
-[zenblend]: https://crates.io/crates/zenblend
-[zensim]: https://crates.io/crates/zensim
-[fast-ssim2]: https://crates.io/crates/fast-ssim2
-[butteraugli]: https://crates.io/crates/butteraugli
-[resamplescope-rs]: https://crates.io/crates/resamplescope-rs
-[codec-eval]: https://crates.io/crates/codec-eval
-[codec-corpus]: https://crates.io/crates/codec-corpus
-[zenpixels]: https://crates.io/crates/zenpixels
-[zenpixels-convert]: https://crates.io/crates/zenpixels-convert
-[linear-srgb]: https://crates.io/crates/linear-srgb
-[garb]: https://crates.io/crates/garb
-[zenpipe]: https://crates.io/crates/zenpipe
-[zencodec]: https://crates.io/crates/zencodec
-[zencodecs]: https://crates.io/crates/zencodecs
-[zenlayout]: https://crates.io/crates/zenlayout
-[zennode]: https://crates.io/crates/zennode
-[ImageResizer]: https://imageresizing.net
+[zenjpeg]: https://github.com/imazen/zenjpeg
+[zenpng]: https://github.com/imazen/zenpng
+[zenwebp]: https://github.com/imazen/zenwebp
+[zengif]: https://github.com/imazen/zengif
+[zenavif]: https://github.com/imazen/zenavif
+[zenjxl]: https://github.com/imazen/zenjxl
+[zenbitmaps]: https://github.com/imazen/zenbitmaps
+[heic]: https://github.com/imazen/heic
+[zentiff]: https://github.com/imazen/zentiff
+[zenpdf]: https://github.com/imazen/zenpdf
+[zensvg]: https://github.com/imazen/zenextras
+[zenjp2]: https://github.com/imazen/zenextras
+[zenraw]: https://github.com/imazen/zenraw
+[ultrahdr]: https://github.com/imazen/ultrahdr
+[zenjxl-decoder]: https://github.com/imazen/zenjxl-decoder
+[jxl-encoder]: https://github.com/imazen/jxl-encoder
+[zenrav1e]: https://github.com/imazen/zenrav1e
+[rav1d-safe]: https://github.com/imazen/rav1d-safe
+[zenavif-parse]: https://github.com/imazen/zenavif-parse
+[zenavif-serialize]: https://github.com/imazen/zenavif-serialize
+[zenflate]: https://github.com/imazen/zenflate
+[zenzop]: https://github.com/imazen/zenzop
+[zenzstd]: https://github.com/imazen/zenzstd
+[zenresize]: https://github.com/imazen/zenresize
+[zenquant]: https://github.com/imazen/zenquant
+[zenblend]: https://github.com/imazen/zenblend
+[zenfilters]: https://github.com/imazen/zenfilters
+[zensally]: https://github.com/imazen/zensally
+[zentone]: https://github.com/imazen/zentone
+[zenpixels]: https://github.com/imazen/zenpixels
+[zenpixels-convert]: https://github.com/imazen/zenpixels
+[linear-srgb]: https://github.com/imazen/linear-srgb
+[garb]: https://github.com/imazen/garb
+[zenpipe]: https://github.com/imazen/zenpipe
+[zencodec]: https://github.com/imazen/zencodec
+[zencodecs]: https://github.com/imazen/zencodecs
+[zenlayout]: https://github.com/imazen/zenlayout
+[zennode]: https://github.com/imazen/zennode
+[zenwasm]: https://github.com/imazen/zenwasm
+[zentract]: https://github.com/imazen/zentract
+[zensim]: https://github.com/imazen/zensim
+[fast-ssim2]: https://github.com/imazen/fast-ssim2
+[butteraugli]: https://github.com/imazen/butteraugli
+[zenmetrics]: https://github.com/imazen/zenmetrics
+[resamplescope-rs]: https://github.com/imazen/resamplescope-rs
+[zenanalyze]: https://github.com/imazen/zenanalyze
+[zenpredict]: https://github.com/imazen/zenanalyze
+[zenpicker]: https://github.com/imazen/zenanalyze
+[zenbench]: https://github.com/imazen/zenbench
+[archmage]: https://github.com/imazen/archmage
+[magetypes]: https://github.com/imazen/archmage
+[enough]: https://github.com/imazen/enough
+[cargo-copter]: https://github.com/imazen/cargo-copter
 [Imageflow]: https://github.com/imazen/imageflow
-[imageflow-dotnet]: https://www.nuget.org/packages/Imageflow.AllPlatforms
-[imageflow-node]: https://www.npmjs.com/package/@imazen/imageflow-node
-[imageflow-go]: https://github.com/imazen/imageflow-go
 [Imageflow Server]: https://github.com/imazen/imageflow-dotnet-server
-[archmage]: https://crates.io/crates/archmage
-[magetypes]: https://crates.io/crates/magetypes
-[enough]: https://crates.io/crates/enough
-[zenbench]: https://crates.io/crates/zenbench
-[cargo-copter]: https://crates.io/crates/cargo-copter
-
-## License
-
-MIT OR Apache-2.0
+[ImageResizer]: https://github.com/imazen/resizer
+[imageflow-dotnet]: https://github.com/imazen/imageflow-dotnet
+[imageflow-node]: https://github.com/imazen/imageflow-node
+[imageflow-go]: https://github.com/imazen/imageflow-go
